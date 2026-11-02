@@ -20,10 +20,8 @@ export default function SignupScreen() {
   const [mobile, setMobile] = useState("");
   const [pan, setPan] = useState("");
   const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
 
-  const generateOTP = () => {
+  const handleSubmit = () => {
     if (!firstName.trim() || !lastName.trim()) {
       Alert.alert("Missing details", "Enter your first and last name.");
       return;
@@ -32,34 +30,18 @@ export default function SignupScreen() {
     if (!/^[6-9]\d{9}$/.test(mobile)) {
       Alert.alert(
         "Invalid mobile number",
-        "Enter a valid 10-digit Indian mobile number.",
+        "Enter a valid 10-digit mobile number.",
       );
       return;
     }
 
     if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
-      Alert.alert("Invalid PAN", "Enter a valid PAN, for example ABCDE1234F.");
+      Alert.alert("Invalid PAN", "Enter a valid PAN, e.g. ABCDE1234F.");
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       Alert.alert("Invalid email", "Enter a valid email address.");
-      return;
-    }
-
-    // Demo only: no SMS is actually sent.
-    setOtpSent(true);
-    setOtp("");
-
-    Alert.alert(
-      "Demo OTP",
-      "Your temporary OTP is 000111. No SMS has been sent.",
-    );
-  };
-
-  const verifyOTP = () => {
-    if (otp !== "000111") {
-      Alert.alert("Invalid OTP", "Please enter the correct 6-digit demo OTP.");
       return;
     }
 
@@ -97,116 +79,71 @@ export default function SignupScreen() {
         </Text>
 
         <View style={styles.card}>
-          {!otpSent ? (
-            <>
-              <Text style={styles.sectionTitle}>Your details</Text>
+          <Text style={styles.sectionTitle}>Your details</Text>
 
-              <Text style={styles.label}>First Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter first name"
-                placeholderTextColor="#9CA3AF"
-                value={firstName}
-                onChangeText={setFirstName}
-                autoCapitalize="words"
-                maxLength={50}
-              />
+          <Text style={styles.label}>First Name</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter first name"
+            placeholderTextColor="#9CA3AF"
+            value={firstName}
+            onChangeText={setFirstName}
+            autoCapitalize="words"
+            maxLength={50}
+          />
 
-              <Text style={styles.label}>Last Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter last name"
-                placeholderTextColor="#9CA3AF"
-                value={lastName}
-                onChangeText={setLastName}
-                autoCapitalize="words"
-                maxLength={50}
-              />
+          <Text style={styles.label}>Last Name</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter last name"
+            placeholderTextColor="#9CA3AF"
+            value={lastName}
+            onChangeText={setLastName}
+            autoCapitalize="words"
+            maxLength={50}
+          />
 
-              <Text style={styles.label}>Mobile Number</Text>
-              <View style={styles.mobileRow}>
-                <Text style={styles.countryCode}>+91</Text>
-                <TextInput
-                  style={styles.mobileInput}
-                  placeholder="10-digit mobile number"
-                  placeholderTextColor="#9CA3AF"
-                  keyboardType="phone-pad"
-                  maxLength={10}
-                  value={mobile}
-                  onChangeText={(value) => setMobile(value.replace(/\D/g, ""))}
-                />
-              </View>
+          <Text style={styles.label}>Mobile Number</Text>
+          <View style={styles.mobileRow}>
+            <Text style={styles.countryCode}>+91</Text>
+            <TextInput
+              style={styles.mobileInput}
+              placeholder="10-digit mobile number"
+              placeholderTextColor="#9CA3AF"
+              keyboardType="phone-pad"
+              maxLength={10}
+              value={mobile}
+              onChangeText={(value) => setMobile(value.replace(/\D/g, ""))}
+            />
+          </View>
 
-              <Text style={styles.label}>PAN Number</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="ABCDE1234F"
-                placeholderTextColor="#9CA3AF"
-                autoCapitalize="characters"
-                autoCorrect={false}
-                maxLength={10}
-                value={pan}
-                onChangeText={(value) => setPan(value.toUpperCase())}
-              />
+          <Text style={styles.label}>PAN Number</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="ABCDE1234F"
+            placeholderTextColor="#9CA3AF"
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={10}
+            value={pan}
+            onChangeText={(value) => setPan(value.toUpperCase())}
+          />
 
-              <Text style={styles.label}>Email Address</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="you@example.com"
-                placeholderTextColor="#9CA3AF"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                value={email}
-                onChangeText={setEmail}
-              />
+          <Text style={styles.label}>Email Address</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="you@example.com"
+            placeholderTextColor="#9CA3AF"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={email}
+            onChangeText={setEmail}
+          />
 
-              <Pressable style={styles.primaryButton} onPress={generateOTP}>
-                <Text style={styles.primaryButtonText}>Generate OTP →</Text>
-              </Pressable>
-            </>
-          ) : (
-            <>
-              <Text style={styles.sectionTitle}>Verify your mobile</Text>
-
-              <Text style={styles.otpDescription}>
-                Enter the 6-digit demo OTP to complete your CredFit
-                registration.
-              </Text>
-
-              <Text style={styles.label}>Mobile Number</Text>
-              <Text style={styles.mobileDisplay}>+91 {mobile}</Text>
-
-              <Text style={styles.label}>Enter OTP</Text>
-              <TextInput
-                style={styles.otpInput}
-                placeholder="000000"
-                placeholderTextColor="#9CA3AF"
-                keyboardType="number-pad"
-                maxLength={6}
-                value={otp}
-                onChangeText={(value) => setOtp(value.replace(/\D/g, ""))}
-              />
-
-              <Text style={styles.demoNote}>Demo OTP: 000111</Text>
-
-              <Pressable style={styles.primaryButton} onPress={verifyOTP}>
-                <Text style={styles.primaryButtonText}>
-                  Verify & Create Account →
-                </Text>
-              </Pressable>
-
-              <Pressable
-                style={styles.secondaryButton}
-                onPress={() => {
-                  setOtpSent(false);
-                  setOtp("");
-                }}
-              >
-                <Text style={styles.secondaryButtonText}>Edit details</Text>
-              </Pressable>
-            </>
-          )}
+          <Pressable style={styles.primaryButton} onPress={handleSubmit}>
+            <Text style={styles.primaryButtonText}>Submit →</Text>
+          </Pressable>
         </View>
 
         <Text style={styles.privacy}>
@@ -328,46 +265,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "800",
-  },
-  otpDescription: {
-    color: "#737B8C",
-    fontSize: 14,
-    lineHeight: 21,
-    marginTop: 8,
-  },
-  mobileDisplay: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#172033",
-    paddingVertical: 10,
-  },
-  otpInput: {
-    height: 58,
-    borderWidth: 1,
-    borderColor: "#2563EB",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    textAlign: "center",
-    letterSpacing: 8,
-    fontSize: 23,
-    fontWeight: "800",
-    color: "#172033",
-  },
-  demoNote: {
-    color: "#2563EB",
-    fontSize: 13,
-    fontWeight: "700",
-    textAlign: "center",
-    marginTop: 14,
-  },
-  secondaryButton: {
-    alignItems: "center",
-    padding: 14,
-    marginTop: 8,
-  },
-  secondaryButtonText: {
-    color: "#2563EB",
-    fontWeight: "700",
   },
   privacy: {
     fontSize: 11,

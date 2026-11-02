@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import {
-    Alert,
-    Pressable,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    View,
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -142,27 +143,27 @@ export default function HomeScreen() {
             <Text style={styles.buttonArrow}>→</Text>
           </Pressable>
 
-          <View style={styles.heroDots}>
+          {/* <View style={styles.heroDots}>
             <View style={styles.dotActive} />
             <View style={styles.dot} />
             <View style={styles.dot} />
-          </View>
+          </View> */}
         </View>
 
         {/* Demo notice */}
-        <View style={styles.demoNotice}>
+        {/* <View style={styles.demoNotice}>
           <Text style={styles.demoIcon}>ⓘ</Text>
           <Text style={styles.demoText}>
             DEMO PREVIEW · The figures below are sample data, not your actual
             credit report.
           </Text>
-        </View>
+        </View> */}
 
         {/* Credit score */}
         <SectionTitle
           title="Your Credit Overview"
-          action="View details"
-          onPress={() => router.push("/credfitness")}
+          //action="View details"
+          //onPress={() => router.push("/credfitness")}
         />
 
         <View style={styles.scoreCard}>
@@ -181,16 +182,32 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View style={styles.scoreCircle}>
+            <View style={styles.container_experian}>
+              <Image
+                source={require("../assets/Images/experian.png")}
+                style={styles.experianImage}
+                resizeMode="contain"
+              />
+            </View>
+
+            {/* <View style={styles.scoreCircle}>
               <View style={styles.scoreCircleInner}>
                 <Text style={styles.scoreEmoji}>📊</Text>
                 <Text style={styles.scoreCircleLabel}>SAMPLE</Text>
               </View>
-            </View>
+            </View> */}
           </View>
 
           <View style={styles.progressTrack}>
             <View style={styles.progressFill} />
+          </View>
+
+          <View style={styles.profileCard}>
+            <Metric value="15" label="Sample accounts" />
+            <View style={styles.metricSeparator} />
+            <Metric value="₹4.6L" label="Sample balance" />
+            <View style={styles.metricSeparator} />
+            <Metric value="—" label="Payment history" />
           </View>
 
           <Text style={styles.scoreHint}>
@@ -202,9 +219,7 @@ export default function HomeScreen() {
             style={styles.scoreButton}
             onPress={() => router.push("/credfitness")}
           >
-            <Text style={styles.scoreButtonText}>
-              Start Credit Assessment →
-            </Text>
+            <Text style={styles.scoreButtonText}>Check My CredFitness →</Text>
           </Pressable>
         </View>
 
@@ -274,12 +289,12 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <Pressable
+          {/* <Pressable
             style={styles.outlineButton}
             onPress={() => router.push("/credfitness")}
           >
             <Text style={styles.outlineButtonText}>Get My Action Plan →</Text>
-          </Pressable>
+          </Pressable> */}
         </View>
 
         {/* Debt planner */}
@@ -703,12 +718,9 @@ const styles = StyleSheet.create({
   scoreCircle: {
     width: 94,
     height: 94,
-    borderRadius: 47,
-    borderWidth: 7,
-    borderColor: "#F8B7D8",
+
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFF7FB",
   },
   scoreCircleInner: {
     alignItems: "center",
@@ -967,6 +979,7 @@ const styles = StyleSheet.create({
     borderColor: C.border,
     paddingVertical: 17,
     paddingHorizontal: 9,
+    marginTop: 5,
   },
   metric: {
     flex: 1,
@@ -1162,5 +1175,22 @@ const styles = StyleSheet.create({
   navActive: {
     color: C.pink,
     fontWeight: "900",
+  },
+  experianImage: {
+    width: "100%",
+    height: 30,
+    alignSelf: "center",
+  },
+
+  container_experian_center: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  container_experian: {
+    width: 94,
+    height: 94,
+
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

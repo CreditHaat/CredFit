@@ -1,0 +1,179 @@
+**DPDP Act.**
+
+For CredFit, you need a DPDP Act privacy notice and consent flow that matches how your app collects personal details, calculates credit-fitness assessments, and potentially accesses Experian or other credit-bureau reports.
+
+Below is a consolidated draft you can use as the basis for your app screens and legal documentation. Keep bureau consent separate from general account processing and optional marketing consent. The final wording should be reviewed by an Indian privacy lawyer before production.
+1. CredFit — DPDP Privacy Notice
+Use this as the draft for your Privacy Policy / Privacy Notice page. Replace every placeholder before publishing.
+CredFit — Privacy Notice
+Effective date: [DD/MM/YYYY]
+Last updated: [DD/MM/YYYY]
+1. Who we are
+[Full legal name of the company], operating the CredFit application (“CredFit”, “we”, “us” or “our”), provides credit-fitness assessments, financial education and related features.
+
+For privacy-related questions, requests or complaints, contact:
+- Privacy contact: [Name or role]
+- Email: [Privacy contact email]
+- Address: [Registered business address]
+- Privacy Policy: [Privacy Policy URL]
+- Rights request page: [Rights request URL]
+2. Personal data we collect
+Depending on the features you use, we may process:
+- Identity information: first name, last name and PAN, where required.
+- Contact information: mobile number and email address.
+- Profile information: pincode, date of birth, gender, marital status and income, where provided and required for a feature.
+- Credit information: credit score, credit accounts, repayment history, outstanding balances, credit enquiries and other information supplied by an authorised credit-information provider.
+- Assessment information: CredFit scores, financial indicators and recommendations generated using available information.
+- Technical information: account identifiers, security logs, request timestamps and relevant technical information required to protect the service.
+We will explain the information required for a particular feature before collecting it.
+3. Why we process personal data
+We process relevant personal data for the following purposes:
+1. To create, authenticate and manage your account.
+2. To communicate account-related information and security notifications.
+3. To provide credit-fitness assessments and financial education.
+4. To retrieve credit information when you request a bureau-based feature and provide the required authorisation.
+5. To generate relevant financial insights and recommendations.
+6. To prevent fraud, protect accounts, investigate security incidents and maintain the reliability of the application.
+7. To respond to your requests, complaints and applicable legal obligations.
+8. To send optional promotional communications if you choose to receive them.
+We will not use your personal data for unrelated purposes without an appropriate lawful basis and any consent or notice required by applicable law.
+4. Credit-bureau information
+If you choose a feature that requires a credit-bureau report, CredFit may send the necessary identification details to the specifically identified authorised provider to retrieve the information.
+
+The provider, data requested, purpose, applicable authorisation and relevant terms will be disclosed in the bureau-access flow before the request is submitted.
+
+CredFit will use the returned information only for the purposes disclosed to you and permitted by applicable law and the provider's requirements.
+
+A demonstration score is not an actual credit-bureau score. CredFit does not represent a simulated assessment as a verified bureau report.
+5. Sharing of personal data
+We may share the minimum necessary information with service providers that support account authentication, hosting, security, communications, and credit-information retrieval, as applicable.
+
+Where a credit-information provider or another third party receives your information, the relevant purpose and recipient will be disclosed where required.
+
+We do not treat general acceptance of this Privacy Notice as unrestricted permission to sell personal data, disclose it to lenders, or use it for unrelated advertising purposes.
+
+We may disclose information where required or permitted by applicable law.
+6. Data retention and deletion
+We retain personal data only for as long as necessary for the disclosed purposes or for periods required under applicable law.
+
+Different retention periods may apply to account information, OTP records, consent evidence, credit reports, security logs and financial assessments.
+
+When information is no longer required and no legal obligation or permitted exception requires its retention, we will delete it or take appropriate steps to anonymise it.
+7. Security
+We implement appropriate technical and organisational safeguards to protect personal data against unauthorised access, disclosure, alteration, loss and misuse.
+
+These measures may include encryption, access controls, authentication, monitoring, secure backups and incident-response procedures.
+
+No system can be guaranteed to be completely secure.
+8. Your rights and choices
+Subject to applicable law, you may request:
+- Access to information about the personal data being processed and its processing.
+- Correction or completion of inaccurate or incomplete information.
+- Erasure of personal data where applicable.
+- Withdrawal of consent where processing is based on consent.
+- Information about available grievance-redressal and complaint mechanisms.
+- Nomination rights, where applicable under the law.
+To exercise a right, contact [Privacy contact email] or use [Rights request URL].
+
+We may need to verify your identity before responding. Withdrawal of consent may affect features that depend on the relevant information. It does not automatically undo processing already lawfully completed or override applicable legal retention requirements.
+9. Children
+CredFit is intended for [define intended user age and eligibility]. We will implement the age-related requirements and safeguards applicable to the service under Indian law.
+10. Changes to this notice
+We may update this notice to reflect changes in our features, data practices or applicable legal requirements. We will provide any notice or obtain any consent required for material changes.
+11. Grievances and complaints
+Contact [Privacy contact email] or [Grievance contact] for privacy-related questions or complaints.
+
+You may also use the applicable complaint mechanism of the Data Protection Board of India, as available under the law.
+
+Important: This notice must accurately reflect CredFit's actual practices. It does not itself replace any separate consent or authorisation required for a particular feature.
+
+
+
+
+2. Consent text for the app screens
+These are separate, copy-ready consent statements for the relevant CredFit flows.
+A. Account registration
+How CredFit uses your information
+
+CredFit uses the personal information you provide to create and manage your account and provide the features you request. Depending on the feature, this may include your name, mobile number, email address, PAN, pincode and other profile details.
+
+Please read the CredFit Privacy Notice for the information we collect, our purposes, retention practices, sharing arrangements and your privacy rights.
+
+You can contact [PRIVACY_CONTACT_EMAIL] to ask questions or exercise your applicable rights.
+
+
+
+
+Use this as the accompanying notice. If consent is the legal basis for the processing, the relevant affirmative consent must be captured separately and clearly.
+B. Consent to retrieve a credit-bureau report
+Consent to access credit information
+
+I request CredFit to obtain my credit information from [EXACT CREDIT BUREAU / AUTHORISED PROVIDER] for the purpose of displaying my credit overview and providing the credit-fitness assessment and recommendations described in the Privacy Notice.
+
+I understand that CredFit may transmit the identification details required by the provider to identify my credit record and retrieve the report. The information retrieved may include my credit score, credit accounts, repayment history, outstanding balances and credit enquiries, depending on the report supplied.
+
+I understand that my information will be handled in accordance with the CredFit Privacy Notice, applicable law and the relevant provider's requirements.
+
+I may withdraw consent through [CONSENT SETTINGS URL] or by contacting [PRIVACY_CONTACT_EMAIL]. Withdrawal may prevent future retrieval or use of information based on this consent. It does not automatically reverse processing already lawfully completed or remove information that must be retained under applicable law.
+
+[ ] I expressly consent to the processing of my personal data for the credit-information retrieval and credit-fitness purposes described above.
+
+
+
+
+Implementation: Leave the checkbox unchecked by default. Do not fetch a report until the backend confirms that the necessary consent and provider-specific authorisation are complete.
+C. Optional marketing consent
+Optional promotional communications
+
+[ ] I agree to receive optional CredFit product updates, financial education, offers and promotional communications through the channels I select. I understand that I can withdraw this consent or opt out at any time. Declining promotional communications will not, by itself, prevent me from using unrelated core CredFit features.
+
+
+
+
+D. Demo credit score acknowledgement
+Demo assessment notice
+
+This assessment uses sample or simulated information to demonstrate CredFit features. The displayed score and recommendations are not a verified credit-bureau report or an actual credit-bureau score.
+
+[ ] I understand that this assessment is for demonstration purposes only.
+
+
+
+
+This acknowledgement is not a substitute for a privacy notice or any consent needed to process real personal data.
+
+3. What to save in your Java backend and MySQL
+For your existing Java REST API, store consent evidence rather than only saving a Boolean value.
+Field	Purpose
+consent_id	Unique consent record
+user_id	User who gave consent
+consent_type	Registration processing, bureau access, marketing
+purpose	Specific purpose of processing
+notice_version	Version presented to the user
+notice_hash	Integrity reference for the exact notice
+status	Granted, withdrawn, or other applicable status
+captured_at	Server-side timestamp
+withdrawn_at	Timestamp of withdrawal, if applicable
+provider	Actual bureau/provider, where applicable
+source	App screen and app version
+evidence_reference	Reference to the consent evidence
+
+Also implement:
+- A consent-validation service before every bureau API request.
+- An endpoint to withdraw consent.
+- A privacy request workflow for access, correction and erasure.
+- A retention and deletion job for data that is no longer required.
+- Audit logs that do not contain PANs, OTPs or full bureau reports.
+4. DPDP Act requirements to account for
+The DPDP Act, 2023 and DPDP Rules, 2025 provide the relevant framework for notices, consent, security, retention and individual rights. The notified Rules require a standalone, understandable notice that itemises personal data and explains specific purposes, and provides a way to withdraw consent, exercise rights and make complaints. 
+MeitY+2
+
+
+As of 28 October 2026, the commencement notification schedules the principal notice, consent and rights obligations for 13 May 2027. Use the intervening period to build and test these controls, and verify any subsequent notifications before launch. 
+E-Gazette+1
+
+
+Before production launch: replace all placeholders, verify the exact bureau authorisation process with your provider, and have an Indian privacy lawyer review the notice and consent flow against your actual data practices.
+
+
+

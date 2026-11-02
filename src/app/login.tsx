@@ -49,7 +49,7 @@ export default function LoginScreen() {
       return;
     }
 
-    router.replace("/cred-fitness");
+    router.replace("/signup");
   };
 
   return (
@@ -110,12 +110,12 @@ export default function LoginScreen() {
           </Text>
         </Pressable>
 
-        <View style={styles.footer}>
+        {/* <View style={styles.footer}>
           <Text style={styles.footerText}>New to CredFit? </Text>
           <Pressable onPress={() => router.push("/signup")}>
             <Text style={styles.link}>Sign Up</Text>
           </Pressable>
-        </View>
+        </View> */}
 
         <Text style={styles.security}>Your financial journey, secured.</Text>
       </ScrollView>

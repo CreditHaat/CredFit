@@ -93,7 +93,7 @@ export default function WelcomeScreen() {
             <Text style={styles.signupText}>Get Started →</Text>
           </Pressable>
 
-          <Pressable
+          {/* <Pressable
             style={styles.loginButton}
             onPress={() => router.push("/login")}
           >
@@ -101,7 +101,7 @@ export default function WelcomeScreen() {
               Already have an account?{" "}
               <Text style={styles.loginLink}>Login</Text>
             </Text>
-          </Pressable>
+          </Pressable> */}
 
           <Text style={styles.privacy}>
             Your journey. Your choices. Your financial future.

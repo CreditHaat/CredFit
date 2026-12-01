@@ -1,56 +1,150 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
+import { sendOtpApi, verifyOtpApi } from "../api/otpApi";
 
 export default function LoginScreen() {
   const router = useRouter();
   const [mobile, setMobile] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
-  const sendOTP = () => {
-    if (!/^[6-9]\d{9}$/.test(mobile)) {
-      Alert.alert(
-        "Invalid mobile number",
-        "Enter a valid 10-digit Indian mobile number.",
-      );
-      return;
-    }
+  // const sendOTP = () => {
+  //   if (!/^[6-9]\d{9}$/.test(mobile)) {
+  //     Alert.alert(
+  //       "Invalid mobile number",
+  //       "Enter a valid 10-digit Indian mobile number.",
+  //     );
+  //     return;
+  //   }
 
-    // Demo only: connect to your backend to send a real OTP.
-    setOtpSent(true);
+  //   // Demo only: connect to your backend to send a real OTP.
+  //   setOtpSent(true);
+  //   Alert.alert(
+  //     "Demo mode",
+  //     "OTP screen opened. Real SMS delivery is not configured yet.",
+  //   );
+  // };
+
+const sendOTP = async () => {
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
     Alert.alert(
-      "Demo mode",
-      "OTP screen opened. Real SMS delivery is not configured yet.",
+      "Invalid mobile number",
+      "Enter a valid 10-digit Indian mobile number."
     );
-  };
+    return;
+  }
 
-  const verifyOTP = () => {
-    if (!/^[6-9]\d{9}$/.test(mobile)) {
-      Alert.alert(
-        "Invalid mobile number",
-        "Enter a valid 10-digit Indian mobile number.",
-      );
-      return;
+  try {
+    setIsSending(true);
+
+    // Call backend API
+    const result = await sendOtpApi(mobile);
+
+    // Check backend response
+    if (result.status !== "SUCCESS") {
+      throw new Error(result.message || "Unable to send OTP");
     }
 
-    if (otp !== "000111") {
-      Alert.alert("Invalid OTP", "Please enter the correct 6-digit demo OTP.");
-      return;
+    // OTP sent successfully
+    setOtpSent(true);
+
+    Alert.alert(
+      "Success",
+      result.message || "OTP sent successfully."
+    );
+
+  } catch (error: any) {
+    Alert.alert(
+      "Error",
+      error.message || "Something went wrong while sending OTP."
+    );
+
+  } finally {
+    setIsSending(false);
+  }
+};
+
+
+  // const verifyOTP = () => {
+  //   if (!/^[6-9]\d{9}$/.test(mobile)) {
+  //     Alert.alert(
+  //       "Invalid mobile number",
+  //       "Enter a valid 10-digit Indian mobile number.",
+  //     );
+  //     return;
+  //   }
+
+  //   if (otp !== "000111") {
+  //     Alert.alert("Invalid OTP", "Please enter the correct 6-digit demo OTP.");
+  //     return;
+  //   }
+
+  //   router.replace("/signup");
+  // };
+  const verifyOTP = async () => {
+
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    Alert.alert(
+      "Invalid mobile number",
+      "Enter a valid 10-digit Indian mobile number."
+    );
+    return;
+  }
+
+  if (!/^\d{6}$/.test(otp)) {
+    Alert.alert(
+      "Invalid OTP",
+      "Please enter a valid 6-digit OTP."
+    );
+    return;
+  }
+
+  try {
+    setIsSending(true);
+
+    // Call backend OTP verification API
+    const result = await verifyOtpApi(mobile, otp);
+
+    if (result.status !== "SUCCESS") {
+      throw new Error(result.message || "OTP verification failed");
     }
 
-    router.replace("/signup");
-  };
+    Alert.alert(
+      "Success",
+      "OTP verified successfully."
+    );
+
+    // Navigate after successful verification
+    router.replace({
+  pathname: "/signup",
+  params: {
+    mobileNumber: mobile,
+  },
+});
+
+  } catch (error: any) {
+
+    Alert.alert(
+      "Verification Failed",
+      error.message || "Unable to verify OTP."
+    );
+
+  } finally {
+    setIsSending(false);
+  }
+};
 
   return (
     <KeyboardAvoidingView
@@ -101,14 +195,28 @@ export default function LoginScreen() {
           </>
         )}
 
-        <Pressable
+        {/* <Pressable
           style={styles.primaryButton}
           onPress={otpSent ? verifyOTP : sendOTP}
-        >
-          <Text style={styles.primaryButtonText}>
+        > */}
+          {/* <Text style={styles.primaryButtonText}>
             {otpSent ? "Verify OTP" : "Get OTP  →"}
-          </Text>
-        </Pressable>
+          </Text> */}
+        {/* </Pressable> */}
+
+        <Pressable
+  style={styles.primaryButton}
+  onPress={otpSent ? verifyOTP : sendOTP}
+  disabled={isSending}
+>
+  <Text style={styles.primaryButtonText}>
+    {isSending
+      ? "Sending OTP..."
+      : otpSent
+      ? "Verify OTP"
+      : "Get OTP  →"}
+  </Text>
+</Pressable>
 
         {/* <View style={styles.footer}>
           <Text style={styles.footerText}>New to CredFit? </Text>

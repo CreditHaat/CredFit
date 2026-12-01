@@ -1,4 +1,5 @@
-import { useRouter } from "expo-router";
+// import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Pressable,
   SafeAreaView,
@@ -7,6 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
+import Svg, { Circle } from "react-native-svg";
 
 const C = {
   navy: "#142957",
@@ -22,6 +24,41 @@ const C = {
 
 export default function CreditOverviewScreen() {
   const router = useRouter();
+const { credFitScore } = useLocalSearchParams<{
+  credFitScore?: string | string[];
+}>();
+
+let scoreData = null;
+
+try {
+  const scoreParam = Array.isArray(credFitScore)
+    ? credFitScore[0]
+    : credFitScore;
+
+  scoreData = scoreParam ? JSON.parse(scoreParam) : null;
+} catch (error) {
+  console.error("Invalid CredFit score data:", error);
+}
+
+const actualScore = scoreData?.credFitScore ?? null;
+const scoreOutOf = scoreData?.scoreOutOf ?? 800;
+const scoreBreakdown = scoreData?.points ?? {};
+
+const calculatedPercentage =
+  actualScore !== null && Number(scoreOutOf) > 0
+    ? (Number(actualScore) / Number(scoreOutOf)) * 100
+    : 0;
+
+const scorePercentage = Math.min(
+  100,
+  Math.max(
+    0,
+    Number(scoreData?.scorePercentage ?? calculatedPercentage) || 0
+  )
+);
+console.log("RECEIVED SCORE PARAM:", credFitScore);
+console.log("PARSED SCORE DATA:", scoreData);
+console.log("DISPLAY SCORE:", actualScore);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -47,21 +84,21 @@ export default function CreditOverviewScreen() {
           </View> */}
         </View>
 
-        <View style={styles.demoBanner}>
+        {/* <View style={styles.demoBanner}>
           <Text style={styles.demoText}>
             DEMO DATA · Not your actual credit score
           </Text>
-        </View>
+        </View> */}
 
         {/* 1. Credit score overview */}
-        <View style={styles.card}>
+        {/* <View style={styles.card}>
           <Text style={styles.sectionTitle}>Your Credit Overview</Text>
 
           <View style={styles.scoreRow}>
             <View style={styles.scoreCircle}>
               <View style={styles.scoreInner}>
                 <Text style={styles.scoreNumber}>680</Text>
-                <Text style={styles.scoreMax}>out of 800</Text>
+                <Text style={styles.scoreMax}>out of 795</Text>
               </View>
             </View>
 
@@ -81,7 +118,129 @@ export default function CreditOverviewScreen() {
             Your actual score depends on verified credit data and the relevant
             credit bureau's scoring model.
           </Text>
+        </View> */}
+        <View style={styles.card}>
+  <Text style={styles.sectionTitle}>Your Credit Overview</Text>
+
+  {actualScore !== null ? (
+    <>
+      <View style={styles.scoreRow}>
+        {/* <View style={styles.scoreCircle}>
+          <View style={styles.scoreInner}>
+            <Text style={styles.scoreNumber}>
+              {actualScore}
+            </Text>
+
+            <Text style={styles.scoreMax}>
+              out of {scoreOutOf}
+            </Text>
+          </View>
+        </View> */}
+      <View style={styles.scoreCircle}>
+  <Svg
+    width={126}
+    height={126}
+    viewBox="0 0 126 126"
+    style={{ position: "absolute" }}
+  >
+    {/* Background circle */}
+    <Circle
+      cx="63"
+      cy="63"
+      r="53"
+      stroke="#DCE5F7"
+      strokeWidth="10"
+      fill="none"
+    />
+
+    {/* Percentage-based blue progress */}
+   <Circle
+  cx="63"
+  cy="63"
+  r="53"
+  stroke={C.blue}
+  strokeWidth="10"
+  fill="none"
+  strokeLinecap="round"
+  strokeDasharray={2 * Math.PI * 53}
+  strokeDashoffset={
+    2 * Math.PI * 53 * (1 - scorePercentage / 100)
+  }
+  transform="rotate(-90 63 63)"
+/>
+  </Svg>
+
+  <View style={styles.scoreInner}>
+    <Text style={styles.scoreNumber}>
+      {actualScore}
+    </Text>
+
+    <Text style={styles.scoreMax}>
+      out of {scoreOutOf}
+    </Text>
+
+    <Text style={{ fontSize: 10, color: C.muted, marginTop: 3 }}>
+      {scorePercentage.toFixed(2)}%
+    </Text>
+  </View>
+</View>
+
+        <View style={styles.scoreDetails}>
+          <Text style={styles.attention}>
+            Your CredFit Score
+          </Text>
+
+          <Text style={styles.bodyText}>
+            This score is calculated using your Experian credit report
+            and the personal details you provided.
+          </Text>
+
+          <View style={styles.pill}>
+            <Text style={styles.pillText}>
+              Actual CredFit Score
+            </Text>
+          </View>
         </View>
+      </View>
+
+      <Text style={styles.note}>
+        Your CredFit score is calculated out of {scoreOutOf}
+        using the CredFit scoring model.
+      </Text>
+    </>
+  ) : (
+    <Text style={styles.bodyText}>
+      Your CredFit score is not available yet. Please complete
+      your profile and credit report verification.
+    </Text>
+  )}
+</View>
+{/* new added */}
+{/* CredFit Score Breakdown */}
+{/* {actualScore !== null && (
+  <View style={styles.card}>
+    <Text style={styles.sectionTitle}>
+      Your CredFit Score Breakdown
+    </Text>
+
+    {Object.entries(scoreBreakdown).map(([key, value]) => (
+      <View style={styles.listItem} key={key}>
+        <View style={styles.itemContent}>
+          <Text style={styles.itemTitle}>
+            {key
+              .replace(/([A-Z])/g, " $1")
+              .replace(/^./, (str) => str.toUpperCase())}
+          </Text>
+        </View>
+
+        <Text style={styles.review}>
+          {String(value)} points
+        </Text>
+      </View>
+    ))}
+  </View>
+)} */}
+{/* //end */}
 
         {/* 2. Credit health */}
         <View style={styles.card}>
@@ -208,7 +367,10 @@ export default function CreditOverviewScreen() {
           </Text>
         </View>
 
-        <Pressable style={styles.button} onPress={() => router.back()}>
+        <Pressable style={styles.button} 
+        // onPress={() => router.back()}
+        //  onPress={() => router.push("/cred-fitness")}
+         >
           <Text style={styles.buttonText}>Back to profile form</Text>
         </Pressable>
       </ScrollView>
@@ -294,16 +456,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 16,
   },
+  // scoreCircle: {
+  //   width: 126,
+  //   height: 126,
+  //   borderRadius: 63,
+  //   borderWidth: 10,
+  //   borderColor: C.blue,
+  //   alignItems: "center",
+  //   justifyContent: "center",
+  //   backgroundColor: "#EEF3FF",
+  // },
   scoreCircle: {
-    width: 126,
-    height: 126,
-    borderRadius: 63,
-    borderWidth: 10,
-    borderColor: C.blue,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#EEF3FF",
-  },
+  width: 126,
+  height: 126,
+  borderRadius: 63,
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "#EEF3FF",
+  position: "relative",
+},
   scoreInner: {
     alignItems: "center",
   },

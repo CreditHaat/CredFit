@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Alert,
   Image,
@@ -89,6 +89,19 @@ function FeatureCard({
 
 export default function HomeScreen() {
   const router = useRouter();
+//     const { experianSummary } = useLocalSearchParams<{
+//   experianSummary: string;
+// }>();
+const { experianSummary, mobileNumber } = useLocalSearchParams<{
+  experianSummary: string;
+  mobileNumber: string;
+}>();
+
+const summary = experianSummary
+  ? JSON.parse(experianSummary)
+  : null;
+
+  console.log("Experian Summary:", summary);
 
   const comingSoon = (feature: string) => {
     Alert.alert(
@@ -137,7 +150,14 @@ export default function HomeScreen() {
 
           <Pressable
             style={styles.heroButton}
-            onPress={() => router.push("/credfitness")}
+            onPress={() =>
+  router.push({
+    pathname: "/credfitness",
+    params: {
+      mobileNumber: String(mobileNumber),
+    },
+  })
+}
           >
             <Text style={styles.heroButtonText}>Check My CredFitness</Text>
             <Text style={styles.buttonArrow}>→</Text>
@@ -169,9 +189,11 @@ export default function HomeScreen() {
         <View style={styles.scoreCard}>
           <View style={styles.scoreTop}>
             <View>
-              <Text style={styles.cardEyebrow}>SAMPLE CREDIT SCORE</Text>
+              <Text style={styles.cardEyebrow}>YOUR EXPERIAN CREDIT SCORE</Text>
               <View style={styles.scoreRow}>
-                <Text style={styles.scoreNumber}>563</Text>
+                <Text style={styles.scoreNumber}>
+  {summary?.experianScore ?? "--"}
+</Text>
                 <View style={styles.scoreOutOf}>
                   <Text style={styles.outOfText}>/ 900</Text>
                 </View>
@@ -203,11 +225,31 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.profileCard}>
-            <Metric value="15" label="Sample accounts" />
+            {/* <Metric value="15" label="Total Active Accounts" /> */}
+            <Metric
+  value={String(summary?.activeAccounts ?? "--")}
+  label="Total Active Accounts"
+/>
             <View style={styles.metricSeparator} />
-            <Metric value="₹4.6L" label="Sample balance" />
+            {/* <Metric value="₹4.6L" label="Outstanding Balance" /> */}
+            <Metric
+              value={
+              summary?.totalOutstanding != null
+              ? `₹${Number(summary.totalOutstanding).toLocaleString("en-IN")}`
+               : "--"
+              }
+             label="Outstanding Balance"
+             />
             <View style={styles.metricSeparator} />
-            <Metric value="—" label="Payment history" />
+            {/* <Metric value="—" label="Payment history" /> */}
+            <Metric
+             value={
+             summary?.repaymentScore != null
+             ? `${summary.repaymentScore}%`
+             : "--"
+             }
+             label="Payment history"
+          />
           </View>
 
           <Text style={styles.scoreHint}>
@@ -217,7 +259,15 @@ export default function HomeScreen() {
 
           <Pressable
             style={styles.scoreButton}
-            onPress={() => router.push("/credfitness")}
+            // onPress={() => router.push("/credfitness")}
+            onPress={() =>
+  router.push({
+    pathname: "/credfitness",
+    params: {
+      mobileNumber: String(mobileNumber),
+    },
+  })
+}
           >
             <Text style={styles.scoreButtonText}>Check My CredFitness →</Text>
           </Pressable>
@@ -315,8 +365,16 @@ export default function HomeScreen() {
 
           <View style={styles.debtStats}>
             <View style={styles.debtStat}>
-              <Text style={styles.debtStatLabel}>Sample outstanding</Text>
-              <Text style={styles.debtStatValue}>₹4.6L</Text>
+              {/* <Text style={styles.debtStatLabel}>Sample outstanding</Text>
+              <Text style={styles.debtStatValue}>₹4.6L</Text> */}
+               <Metric
+              value={
+              summary?.totalOutstanding != null
+              ? `₹${Number(summary.totalOutstanding).toLocaleString("en-IN")}`
+               : "--"
+              }
+             label="Outstanding Balance"
+             />
             </View>
             <View style={styles.statSeparator} />
             <View style={styles.debtStat}>
@@ -375,11 +433,30 @@ export default function HomeScreen() {
         <SectionTitle title="Your Credit Profile" />
 
         <View style={styles.profileCard}>
-          <Metric value="15" label="Sample accounts" />
+          {/* <Metric value="15" label="Total Active Accounts" /> */}
+          <Metric
+  value={String(summary?.activeAccounts ?? "--")}
+  label="Total Active Accounts"
+/>
           <View style={styles.metricSeparator} />
-          <Metric value="₹4.6L" label="Sample balance" />
+          {/* <Metric value="₹4.6L" label="Outstanding Balance" /> */}
+          <Metric
+            value={
+            summary?.totalOutstanding != null
+            ? `₹${Number(summary.totalOutstanding).toLocaleString("en-IN")}`
+            : "--"
+           }
+           label="Outstanding Balance"
+          />
           <View style={styles.metricSeparator} />
-          <Metric value="—" label="Payment history" />
+          <Metric
+            value={
+            summary?.repaymentScore != null
+            ? `${summary.repaymentScore}%`
+            : "--"
+            }
+          label="Payment history"
+         />
         </View>
 
         <Text style={styles.smallDisclaimer}>

@@ -1,4 +1,5 @@
-import { useRouter } from "expo-router";
+// import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
@@ -10,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { updatePersonalDetailsApi } from "../api/updatePersonalDetailsApi";
 
 const COLORS = {
   navy: "#142957",
@@ -24,64 +26,246 @@ const COLORS = {
 
 export default function CredFitnessScreen() {
   const router = useRouter();
+const params = useLocalSearchParams<{
+  mobileNumber?: string | string[];
+}>();
+
+const mobileNumber = Array.isArray(params.mobileNumber)
+  ? params.mobileNumber[0]
+  : params.mobileNumber;
 
   const [pincode, setPincode] = useState("");
   const [income, setIncome] = useState("");
   const [paymentType, setPaymentType] = useState("");
+  const [profession, setProfession] = useState("");
   const [maritalStatus, setMaritalStatus] = useState("");
   const [dob, setDob] = useState("");
   const [gender, setGender] = useState("");
 
   const [loading, setLoading] = useState(false);
 
-  const handleContinue = async () => {
+// const handleContinue = async () => {
+//   if (
+//     !/^\d{6}$/.test(pincode) ||
+//     !income.trim() ||
+//     !Number.isFinite(Number(income)) ||
+//     Number(income) <= 0 ||
+//     !paymentType ||
+//     !profession ||
+//     !maritalStatus ||
+//     !/^\d{2}-\d{2}-\d{4}$/.test(dob) ||
+//     !gender ||
+//     !mobileNumber
+//   ) {
+//     Alert.alert(
+//       "Missing or invalid details",
+//       "Please complete all fields. Enter a valid 6-digit pincode, monthly income and DOB as DD-MM-YYYY."
+//     );
+//     return;
+//   }
+
+//   // Convert DD-MM-YYYY to YYYY-MM-DD
+//   const [day, month, year] = dob.split("-");
+//   const formattedDob = `${year}-${month}-${day}`;
+
+//   // Validate actual calendar date
+//   const date = new Date(
+//     Number(year),
+//     Number(month) - 1,
+//     Number(day)
+//   );
+
+//   if (
+//     date.getFullYear() !== Number(year) ||
+//     date.getMonth() !== Number(month) - 1 ||
+//     date.getDate() !== Number(day)
+//   ) {
+//     Alert.alert("Invalid DOB", "Please enter a valid date of birth.");
+//     return;
+//   }
+
+//   // Payment type mapping
+//   const paymentTypeValue =
+//     paymentType === "Bank Transfer" ? 0 :
+//     paymentType === "Check" ? 1 : 2;
+
+//   setLoading(true);
+
+//   let personalDetailsSaved = false;
+
+//   try {
+//     // STEP 1: Save personal details
+//     await updatePersonalDetailsApi(
+//       String(mobileNumber),
+//       pincode,
+//       Number(income),
+//       profession,
+//       paymentTypeValue,
+//       maritalStatus,
+//       formattedDob,
+//       gender
+//     );
+
+//     personalDetailsSaved = true;
+
+//     console.log("Personal details saved successfully.");
+
+//     // STEP 2: Fetch Experian report and calculate CredFit score
+//     const result = await fetchExperianApi(
+//       String(mobileNumber)
+//     );
+
+//    console.log("FULL API RESPONSE:", JSON.stringify(result, null, 2));
+
+// console.log("SCORE OBJECT:", result?.data?.credFitScore);
+
+// console.log("ACTUAL SCORE:", result?.data?.credFitScore?.credFitScore);
+
+//     // STEP 3: Extract CredFit score
+//     const scoreData = result?.data?.credFitScore;
+
+//     if (
+//       !scoreData ||
+//       scoreData.credFitScore === undefined ||
+//       scoreData.credFitScore === null
+//     ) {
+//       throw new Error(
+//         "CredFit score was not received from the backend."
+//       );
+//     }
+
+//     console.log("Actual CredFit Score:", scoreData.credFitScore);
+//     console.log("Score Breakdown:", scoreData.points);
+
+//     // STEP 4: Navigate to Credit Overview with actual score
+//     console.log("SENDING SCORE TO CREDIT OVERVIEW:", JSON.stringify(scoreData));
+//     router.push({
+//       pathname: "/credit-overview",
+//       params: {
+//         credFitScore: JSON.stringify(scoreData),
+//       },
+//     });
+
+//   } catch (error: any) {
+//     console.error("CredFit journey error:", error);
+
+//     if (personalDetailsSaved) {
+//       Alert.alert(
+//         "Experian Report Error",
+//         error.message ||
+//           "Your personal details were saved, but we could not calculate your CredFit score. Please try again."
+//       );
+//     } else {
+//       Alert.alert(
+//         "Error",
+//         error.message || "Unable to save personal details."
+//       );
+//     }
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+
+const handleContinue = async () => {
+  if (
+    !/^\d{6}$/.test(pincode) ||
+    !income.trim() ||
+    !Number.isFinite(Number(income)) ||
+    Number(income) <= 0 ||
+    !paymentType ||
+    !profession ||
+    !maritalStatus ||
+    !/^\d{2}-\d{2}-\d{4}$/.test(dob) ||
+    !gender ||
+    !mobileNumber
+  ) {
+    Alert.alert(
+      "Missing or invalid details",
+      "Please complete all fields. Enter a valid 6-digit pincode, monthly income and DOB as DD-MM-YYYY."
+    );
+    return;
+  }
+
+  // Convert DD-MM-YYYY to YYYY-MM-DD
+  const [day, month, year] = dob.split("-");
+  const formattedDob = `${year}-${month}-${day}`;
+
+  // Validate actual calendar date
+  const date = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day)
+  );
+
+  if (
+    date.getFullYear() !== Number(year) ||
+    date.getMonth() !== Number(month) - 1 ||
+    date.getDate() !== Number(day)
+  ) {
+    Alert.alert("Invalid DOB", "Please enter a valid date of birth.");
+    return;
+  }
+
+  // Payment type mapping
+  const paymentTypeValue =
+    paymentType === "Bank Transfer" ? 0 :
+    paymentType === "Check" ? 1 : 2;
+
+  setLoading(true);
+
+  try {
+    // STEP 1: Save personal details and calculate final CredFit score
+    const result = await updatePersonalDetailsApi(
+      String(mobileNumber),
+      pincode,
+      Number(income),
+      profession,
+      paymentTypeValue,
+      maritalStatus,
+      formattedDob,
+      gender
+    );
+
+  console.log("UPDATE PERSONAL DETAILS RESPONSE:", result);
+console.log("FINAL SCORE OBJECT:", result?.credFitScore);
+    // STEP 2: Extract final CredFit score
+    const scoreData = result?.credFitScore;
+
     if (
-      !/^\d{6}$/.test(pincode) ||
-      !income.trim() ||
-      !paymentType ||
-      !maritalStatus ||
-      !/^\d{2}-\d{2}-\d{4}$/.test(dob) ||
-      !gender
+      !scoreData ||
+      scoreData.credFitScore === undefined ||
+      scoreData.credFitScore === null
     ) {
-      Alert.alert(
-        "Missing or invalid details",
-        "Please complete all fields. Enter DOB as DD-MM-YYYY and a valid 6-digit pincode.",
+      throw new Error(
+        "Final CredFit score was not received from the backend."
       );
-      return;
     }
 
-    const profileData = {
-      pincode,
-      monthlyIncome: Number(income),
-      paymentType,
-      maritalStatus,
-      dob,
-      gender,
-    };
+    console.log("FINAL CRED FIT SCORE:", scoreData.credFitScore);
+    console.log("SCORE PERCENTAGE:", scoreData.scorePercentage);
+    console.log("SCORE BREAKDOWN:", scoreData.points);
 
-    // Connect your backend API here when its endpoint is ready.
-    // Example:
-    // const response = await fetch("YOUR_API_URL", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(profileData),
-    // });
+    // STEP 3: Navigate to Credit Overview
+    router.push({
+      pathname: "/credit-overview",
+      params: {
+        credFitScore: JSON.stringify(scoreData),
+      },
+    });
 
-    console.log("CredFitness profile form submitted");
+  } catch (error: any) {
+    console.error("CredFit journey error:", error);
 
-    setLoading(true);
+    Alert.alert(
+      "CredFit Score Error",
+      error.message ||
+        "Unable to save personal details or calculate your CredFit score. Please try again."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
-    // try {
-    //   // Demo behavior: no API request is made yet.
-    //   Alert.alert(
-    //     "Details completed",
-    //     "Your profile details are ready. Connect your backend API to continue.",
-    //   );
-    // } finally {
-    //   setLoading(false);
-    // }
-    router.push("/credit-overview");
-  };
 
   const OptionButton = ({
     label,
@@ -165,10 +349,22 @@ export default function CredFitnessScreen() {
             />
           </View>
 
+            <Text style={styles.label}>Profession</Text>
+          <View style={styles.optionsRow}>
+           {["Salaried", "Self-employed", "Business", "Other"].map((item) => (
+            <OptionButton
+              key={item}
+              label={item}
+              selected={profession === item}
+              onPress={() => setProfession(item)}
+              />
+             ))}
+          </View>
+
           <Text style={styles.label}>Payment type</Text>
           <Text style={styles.helper}>How do you usually receive income?</Text>
           <View style={styles.optionsRow}>
-            {["Salaried", "Self-employed", "Business", "Other"].map((item) => (
+            {["Bank Transfer", "Check", "Cash"].map((item) => (
               <OptionButton
                 key={item}
                 label={item}

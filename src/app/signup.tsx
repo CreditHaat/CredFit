@@ -1,52 +1,141 @@
-import { Stack, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
+import { fetchExperianApi } from "../api/bureauApi";
+import { saveConsentApi } from "../api/consentApi";
+import { updateProfileApi } from "../api/profileApi";
 
 export default function SignupScreen() {
   const router = useRouter();
-
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [mobile, setMobile] = useState("");
+  // const [mobile, setMobile] = useState("");
   const [pan, setPan] = useState("");
   const [email, setEmail] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const { mobileNumber } = useLocalSearchParams<{
+  mobileNumber: string;
+}>();
+const [consentGranted, setConsentGranted] = useState(false);
 
-  const handleSubmit = () => {
-    if (!firstName.trim() || !lastName.trim()) {
-      Alert.alert("Missing details", "Enter your first and last name.");
-      return;
-    }
+  // const handleSubmit = () => {
+  //   if (!firstName.trim() || !lastName.trim()) {
+  //     Alert.alert("Missing details", "Enter your first and last name.");
+  //     return;
+  //   }
 
-    if (!/^[6-9]\d{9}$/.test(mobile)) {
-      Alert.alert(
-        "Invalid mobile number",
-        "Enter a valid 10-digit mobile number.",
-      );
-      return;
-    }
+  //   // if (!/^[6-9]\d{9}$/.test(mobile)) {
+  //   //   Alert.alert(
+  //   //     "Invalid mobile number",
+  //   //     "Enter a valid 10-digit mobile number.",
+  //   //   );
+  //   //   return;
+  //   // }
 
-    if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
-      Alert.alert("Invalid PAN", "Enter a valid PAN, e.g. ABCDE1234F.");
-      return;
-    }
+  //   if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
+  //     Alert.alert("Invalid PAN", "Enter a valid PAN, e.g. ABCDE1234F.");
+  //     return;
+  //   }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      Alert.alert("Invalid email", "Enter a valid email address.");
-      return;
-    }
+  //   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  //     Alert.alert("Invalid email", "Enter a valid email address.");
+  //     return;
+  //   }
 
-    router.replace("/cred-fitness");
-  };
+  //   router.replace("/cred-fitness");
+  // };
+const handleSubmit = async () => {
+  if (!firstName.trim() || !lastName.trim()) {
+    Alert.alert("Missing details", "Enter your first and last name.");
+    return;
+  }
+
+  if (!mobileNumber) {
+    Alert.alert("Error", "Verified mobile number is missing. Please login again.");
+    return;
+  }
+
+  if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan.trim().toUpperCase())) {
+    Alert.alert("Invalid PAN", "Enter a valid PAN, e.g. ABCDE1234F.");
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    Alert.alert("Invalid email", "Enter a valid email address.");
+    return;
+  }
+
+  if (!consentGranted) {
+    Alert.alert("Consent required", "Please agree to bureau access.");
+    return;
+  }
+
+  try {
+    setIsSaving(true);
+
+    // 1. Update profile
+    await updateProfileApi(
+      mobileNumber,
+      firstName.trim(),
+      lastName.trim(),
+      pan.trim().toUpperCase(),
+      email.trim()
+    );
+
+    // 2. Save bureau consent
+    await saveConsentApi(mobileNumber);
+
+    // 3. Fetch Experian report
+    // await fetchExperianApi(
+    //   mobileNumber,
+    //   firstName.trim(),
+    //   lastName.trim(),
+    //   pan.trim().toUpperCase(),
+    //   email.trim()
+    // );
+
+    // // 4. Navigate
+    // router.replace("/cred-fitness");
+    // 3. Fetch Experian report
+const experianResult = await fetchExperianApi(
+  mobileNumber,
+  firstName.trim(),
+  lastName.trim(),
+  pan.trim().toUpperCase(),
+  email.trim()
+);
+
+// Extract Experian summary
+const experianSummary = experianResult.data.experianSummary;
+
+// 4. Navigate to HomeScreen with actual data
+router.replace({
+  pathname: "/cred-fitness",
+  params: {
+    mobileNumber: mobileNumber,
+    experianSummary: JSON.stringify(experianSummary),
+  },
+});
+
+  } catch (error: any) {
+    Alert.alert(
+      "Error",
+      error.message || "Unable to complete signup."
+    );
+  } finally {
+    setIsSaving(false);
+  }
+};
 
   return (
     <KeyboardAvoidingView
@@ -103,7 +192,7 @@ export default function SignupScreen() {
             maxLength={50}
           />
 
-          <Text style={styles.label}>Mobile Number</Text>
+          {/* <Text style={styles.label}>Mobile Number</Text>
           <View style={styles.mobileRow}>
             <Text style={styles.countryCode}>+91</Text>
             <TextInput
@@ -115,7 +204,7 @@ export default function SignupScreen() {
               value={mobile}
               onChangeText={(value) => setMobile(value.replace(/\D/g, ""))}
             />
-          </View>
+          </View> */}
 
           <Text style={styles.label}>PAN Number</Text>
           <TextInput
@@ -141,8 +230,38 @@ export default function SignupScreen() {
             onChangeText={setEmail}
           />
 
-          <Pressable style={styles.primaryButton} onPress={handleSubmit}>
+          {/* <Pressable style={styles.primaryButton} onPress={handleSubmit}>
             <Text style={styles.primaryButtonText}>Submit →</Text>
+          </Pressable> */}
+          <Pressable
+  style={styles.consentRow}
+  onPress={() => setConsentGranted(!consentGranted)}
+>
+  <View
+    style={[
+      styles.checkbox,
+      consentGranted && styles.checkboxSelected,
+    ]}
+  >
+    {consentGranted && (
+      <Text style={styles.checkmark}>✓</Text>
+    )}
+  </View>
+
+  <Text style={styles.consentText}>
+    I authorize CredFit to access my credit information from Experian
+    to retrieve my credit report and score, subject to the applicable
+    consent terms and privacy notice.
+  </Text>
+</Pressable>
+          <Pressable
+            style={styles.primaryButton}
+            onPress={handleSubmit}
+            disabled={isSaving}
+          >
+          <Text style={styles.primaryButtonText}>
+          {isSaving ? "Saving..." : "Submit →"}
+          </Text>
           </Pressable>
         </View>
 
@@ -273,4 +392,33 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 20,
   },
+  consentRow: {
+  flexDirection: "row",
+  alignItems: "flex-start",
+  marginTop: 22,
+},
+checkbox: {
+  width: 22,
+  height: 22,
+  borderWidth: 1.5,
+  borderColor: "#9CA3AF",
+  borderRadius: 5,
+  marginRight: 10,
+  justifyContent: "center",
+  alignItems: "center",
+},
+checkboxSelected: {
+  backgroundColor: "#2563EB",
+  borderColor: "#2563EB",
+},
+checkmark: {
+  color: "#FFFFFF",
+  fontWeight: "900",
+},
+consentText: {
+  flex: 1,
+  fontSize: 12,
+  lineHeight: 19,
+  color: "#4B5563",
+},
 });
